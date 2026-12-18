@@ -69,6 +69,12 @@ def require_finite_number(metrics: dict[str, Any], key: str) -> float:
     return float(value)
 
 
+def require_int(value: Any, label: str) -> int:
+    if type(value) is not int:
+        raise GateError(f"{label} must be an integer")
+    return value
+
+
 def validate_identity(record: dict[str, Any], *, require_head_sha: bool) -> None:
     if record.get("schemaVersion") != "1":
         raise GateError("schemaVersion must be 1")
@@ -76,7 +82,8 @@ def validate_identity(record: dict[str, Any], *, require_head_sha: bool) -> None
         raise GateError("experimentId must be canonical-replay")
     if not isinstance(record.get("runId"), str) or not record["runId"]:
         raise GateError("runId is required")
-    if record.get("seed") != REQUIRED_SEED:
+    seed = require_int(record.get("seed"), "seed")
+    if seed != REQUIRED_SEED:
         raise GateError(f"seed must be {REQUIRED_SEED}")
     git_sha = record.get("gitSha")
     if not isinstance(git_sha, str) or SHA_RE.fullmatch(git_sha) is None:
@@ -89,16 +96,18 @@ def validate_identity(record: dict[str, Any], *, require_head_sha: bool) -> None
 
 def validate_metrics(record: dict[str, Any]) -> None:
     workload = require_mapping(record, "workload")
-    iterations = workload.get("replayIterations")
-    if not isinstance(iterations, int) or iterations < 5:
+    iterations = require_int(workload.get("replayIterations"), "workload.replayIterations")
+    if iterations < 5:
         raise GateError("workload.replayIterations must be an integer >= 5")
     metrics = require_mapping(record, "metrics")
-    if metrics.get("errorCount") != 0:
+    error_count = require_int(metrics.get("errorCount"), "metrics.errorCount")
+    if error_count != 0:
         raise GateError("metrics.errorCount must be 0")
-    events = metrics.get("eventsReplayed")
-    if not isinstance(events, int) or events <= 0:
+    events = require_int(metrics.get("eventsReplayed"), "metrics.eventsReplayed")
+    if events <= 0:
         raise GateError("metrics.eventsReplayed must be a positive integer")
-    if metrics.get("workUnits") != iterations:
+    work_units = require_int(metrics.get("workUnits"), "metrics.workUnits")
+    if work_units != iterations:
         raise GateError("metrics.workUnits must equal workload.replayIterations")
     state_hash = metrics.get("projectedStateSha256")
     if not isinstance(state_hash, str) or HASH_RE.fullmatch(state_hash) is None:
@@ -120,13 +129,15 @@ def validate_record(record: dict[str, Any], *, require_head_sha: bool) -> None:
 def compare_baseline(record: dict[str, Any], baseline: dict[str, Any]) -> None:
     if baseline.get("baselineId") != record.get("baselineId"):
         raise GateError("baselineId does not match baseline.json")
-    if baseline.get("seed") != record.get("seed"):
+    baseline_seed = require_int(baseline.get("seed"), "baseline.seed")
+    if baseline_seed != record.get("seed"):
         raise GateError("seed does not match baseline.json")
     expected_hash = baseline.get("projectedStateSha256")
     actual_hash = record["metrics"]["projectedStateSha256"]
     if actual_hash != expected_hash:
         raise GateError("projectedStateSha256 does not match baseline")
-    if record["metrics"]["eventsReplayed"] != baseline.get("eventsReplayed"):
+    baseline_events = require_int(baseline.get("eventsReplayed"), "baseline.eventsReplayed")
+    if record["metrics"]["eventsReplayed"] != baseline_events:
         raise GateError("eventsReplayed does not match baseline")
 
 

@@ -12,6 +12,7 @@ python3 -m unittest discover -s alignment/tests -v
 python3 -m unittest discover -s ui/prototype/tests -v
 python3 -m unittest discover -s harness/tests -v
 python3 -m unittest discover -s experiments/tests -v
+python3 -m unittest discover -s scripts/tests -v
 python3 .cursor/skills/verify-agent-research-workspace/scripts/verify.py run
 python3 experiments/run_experiment.py --log /tmp/experiment-log.jsonl
 python3 experiments/benchmark_gate.py --log /tmp/experiment-log.jsonl

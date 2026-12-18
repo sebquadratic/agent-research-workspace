@@ -22,13 +22,13 @@ Each `log.jsonl` line is an object with these fields:
 | `recordedAt` | string | UTC timestamp. |
 | `gitSha` | string | 40-character commit SHA of `HEAD` when the run started. |
 | `gitDirty` | boolean | Whether the worktree had uncommitted changes. |
-| `seed` | integer | Fixed RNG seed. The runner uses `20261218`. |
+| `seed` | integer | Fixed RNG seed. The runner uses `20261218`. JSON floats and booleans are rejected. |
 | `python` | string | Interpreter version. |
 | `workload.projectId` | string | Synthetic project replayed by the run. |
 | `workload.replayIterations` | integer | Number of timed replay samples. Must be at least 5. |
-| `metrics.errorCount` | integer | Failed replay or verification attempts. Must be 0. |
-| `metrics.eventsReplayed` | integer | Events read from the verified log. Must be greater than 0. |
-| `metrics.workUnits` | integer | Replay iterations that completed. Must equal `workload.replayIterations`. |
+| `metrics.errorCount` | integer | Failed replay or verification attempts. Must be 0. JSON floats and booleans are rejected. |
+| `metrics.eventsReplayed` | integer | Events read from the verified log. Must be greater than 0. JSON floats and booleans are rejected. |
+| `metrics.workUnits` | integer | Replay iterations that completed. Must equal `workload.replayIterations`. JSON floats and booleans are rejected. |
 | `metrics.projectedStateSha256` | string | SHA-256 of the canonical projected state. |
 | `metrics.replayMsMedian` | number | Median replay duration in milliseconds. Must be finite and greater than 0. |
 | `metrics.replayMsMin` | number | Fastest sample. |

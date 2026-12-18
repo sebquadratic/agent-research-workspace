@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -23,6 +24,8 @@ SCAN_ROOTS = (
     REPO_ROOT / ".cursor" / "skills" / "verify-agent-research-workspace" / "scripts",
 )
 SKIP_PARTS = {"tests", "integration_tests", "__pycache__"}
+LINE_PREFIX = re.compile(r"^\d+:\d+:\s+")
+IF_GRAPH = re.compile(r"^If \d+$")
 
 
 def iter_python_files() -> list[Path]:
@@ -37,14 +40,33 @@ def iter_python_files() -> list[Path]:
     return sorted(files)
 
 
+def stable_graph_name(graph_name: str) -> str:
+    stripped = LINE_PREFIX.sub("", graph_name)
+    if len(stripped) >= 2 and stripped[0] == stripped[-1] == "'":
+        stripped = stripped[1:-1]
+    if IF_GRAPH.fullmatch(graph_name) or IF_GRAPH.fullmatch(stripped):
+        return "If"
+    return stripped
+
+
 def function_complexities(path: Path) -> dict[str, int]:
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     visitor = PathGraphingAstVisitor()
     visitor.preorder(tree, visitor)
     relative = path.relative_to(REPO_ROOT).as_posix()
+    graphs = sorted(
+        visitor.graphs.values(),
+        key=lambda graph: (graph.lineno, graph.column, graph.name),
+    )
+    seen: dict[str, int] = {}
     scores: dict[str, int] = {}
-    for graph in visitor.graphs.values():
-        key = f"{relative}:{graph.name}"
+    for graph in graphs:
+        name = stable_graph_name(graph.name)
+        seen[name] = seen.get(name, 0) + 1
+        suffix = "" if seen[name] == 1 else f"#{seen[name]}"
+        key = f"{relative}:{name}{suffix}"
+        if key in scores:
+            raise SystemExit(f"duplicate complexity key {key}")
         scores[key] = graph.complexity()
     return scores
 

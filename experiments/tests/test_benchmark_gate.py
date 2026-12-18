@@ -1,9 +1,14 @@
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from experiments.benchmark_gate import GateError, evaluate, validate_record
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+GATE = REPO_ROOT / "experiments" / "benchmark_gate.py"
 
 HEAD_SHA = "a" * 40
 STATE_HASH = "b" * 64
@@ -103,6 +108,63 @@ class BenchmarkGateTests(unittest.TestCase):
         baseline_path.write_text(json.dumps(baseline), encoding="utf-8")
         with self.assertRaises(GateError):
             evaluate(log_path, baseline_path, require_head_sha=False)
+
+    def assert_rejected(self, record):
+        with self.assertRaises(GateError):
+            validate_record(record, require_head_sha=False)
+        log_path, baseline_path = self.write_case(record)
+        with self.assertRaises(GateError):
+            evaluate(log_path, baseline_path, require_head_sha=False)
+        result = subprocess.run(
+            [
+                sys.executable, str(GATE),
+                "--log", str(log_path),
+                "--baseline", str(baseline_path),
+                "--allow-stale-sha",
+            ],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('"status": "fail"', result.stdout)
+
+    def test_float_seed_fails(self):
+        self.assert_rejected(valid_record(seed=20261218.0))
+
+    def test_bool_seed_fails(self):
+        self.assert_rejected(valid_record(seed=True))
+
+    def test_float_error_count_fails(self):
+        record = valid_record()
+        record["metrics"]["errorCount"] = 0.0
+        self.assert_rejected(record)
+
+    def test_bool_error_count_fails(self):
+        record = valid_record()
+        record["metrics"]["errorCount"] = False
+        self.assert_rejected(record)
+
+    def test_float_events_replayed_fails(self):
+        record = valid_record()
+        record["metrics"]["eventsReplayed"] = 4.0
+        self.assert_rejected(record)
+
+    def test_bool_events_replayed_fails(self):
+        record = valid_record()
+        record["metrics"]["eventsReplayed"] = True
+        self.assert_rejected(record)
+
+    def test_float_work_units_fails(self):
+        record = valid_record()
+        record["metrics"]["workUnits"] = 5.0
+        self.assert_rejected(record)
+
+    def test_bool_work_units_fails(self):
+        record = valid_record()
+        record["metrics"]["workUnits"] = True
+        self.assert_rejected(record)
 
 
 if __name__ == "__main__":
