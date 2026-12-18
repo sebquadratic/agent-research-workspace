@@ -12,7 +12,6 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
-
 MAX_EXECUTION_CONTEXT_BYTES = 1_000_000
 MAX_CONTEXT_RELATION_COUNT = 512
 _CANONICAL_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\Z")

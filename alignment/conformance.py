@@ -10,7 +10,6 @@ from typing import Any
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-
 SCHEMA = json.loads(Path(__file__).with_name("schema.json").read_text(encoding="utf-8"))
 VALIDATOR = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
 

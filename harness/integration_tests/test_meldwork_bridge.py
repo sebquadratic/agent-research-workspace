@@ -6,13 +6,15 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from harness.event_store import IdempotencyConflict, SQLiteEventStore
-from harness.meldwork_bridge import MeldworkReceiptBridge, MeldworkBridgeError
-from harness.meldwork_runtime_bridge import MeldworkAgenticXRuntimeBridge, MeldworkRuntimeError
+from harness.event_store import SQLiteEventStore
+from harness.meldwork_bridge import MeldworkBridgeError, MeldworkReceiptBridge
+from harness.meldwork_runtime_bridge import (
+    MeldworkAgenticXRuntimeBridge,
+    MeldworkRuntimeError,
+)
 from harness.projection import Projector
 from harness.run_ledger import RunLedger
 from harness.testing import seed_synthetic_project
-
 
 ACTORS = {
     "agent.proposer": {"actorType": "agent", "actorId": "agent.proposer", "role": "orchestrator"},

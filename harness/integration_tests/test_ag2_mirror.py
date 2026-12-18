@@ -1,9 +1,8 @@
-import asyncio
 import shutil
 import tempfile
 import unittest
-from unittest.mock import patch
 from pathlib import Path
+from unittest.mock import patch
 
 from ag2 import Agent
 from ag2.knowledge import DiskKnowledgeStore
@@ -12,9 +11,9 @@ from ag2.network import (
     EV_CHANNEL_INVITE,
     EV_CHANNEL_INVITE_ACK,
     EV_TEXT,
+    ORDERING_ROUND_ROBIN,
     Envelope,
     Hub,
-    ORDERING_ROUND_ROBIN,
 )
 from ag2.testing import TestConfig
 

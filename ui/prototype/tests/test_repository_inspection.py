@@ -3,7 +3,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ui.prototype.repository_inspection import RepositoryInspectionError, alignment_segments, inspect_repository
+from ui.prototype.repository_inspection import (
+    RepositoryInspectionError,
+    alignment_segments,
+    inspect_repository,
+)
 
 
 class RepositoryInspectionTests(unittest.TestCase):

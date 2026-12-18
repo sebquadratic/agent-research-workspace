@@ -15,12 +15,11 @@ from ag2 import Agent, Context
 from ag2.config import LLMClient, ModelConfig, ModelProvider
 from ag2.events import BaseEvent, ModelMessage, ModelResponse
 from ag2.knowledge import DiskKnowledgeStore
-from ag2.network import DISCUSSION_TYPE, EV_TEXT, Hub, ORDERING_ROUND_ROBIN
+from ag2.network import DISCUSSION_TYPE, EV_TEXT, ORDERING_ROUND_ROBIN, Hub
 
 from harness.ag2_agenticx import AgenticXTestModelConfig
 from harness.ag2_mirror import CanonicalAG2Mirror
 from harness.agenticx_bridge import AgenticXSubprocessWorker
-from harness.control_plane import ProjectControlPlane
 from harness.event_store import SQLiteEventStore
 from harness.inbox import InboxApplication, InboxReadModel
 from harness.meldwork_runtime_bridge import MeldworkAgenticXRuntimeBridge
@@ -34,7 +33,6 @@ from harness.organization_runtime import (
 from harness.projection import Projector
 from harness.run_ledger import RunLedger
 from harness.testing import seed_synthetic_project
-
 
 PROJECT_ID = "project.organization-run"
 WORK_ID = "work.organization-run"
@@ -109,7 +107,8 @@ class OfflineOrganizationRunTests(unittest.IsolatedAsyncioTestCase):
             db_path = Path(temp_dir) / "canonical.sqlite3"
             ag2_path = Path(temp_dir) / "ag2-wal"
             store = SQLiteEventStore(db_path)
-            now = lambda: datetime.now(timezone.utc).isoformat()
+            def now():
+                return datetime.now(timezone.utc).isoformat()
             control = seed_synthetic_project(
                 store, project_id=PROJECT_ID, work_id=WORK_ID, occurred_at=now(),
             )

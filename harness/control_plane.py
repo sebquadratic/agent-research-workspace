@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from hashlib import sha256
 from datetime import datetime, timezone
+from hashlib import sha256
 from typing import Any, Callable
 from uuid import uuid4
 
 from .event_store import ConcurrentWriteConflict, EventStoreError, SQLiteEventStore
 from .inbox import InboxReadModel
-from .projection import Projector, ProjectionError, WORK_STATUS_TRANSITIONS
+from .projection import WORK_STATUS_TRANSITIONS, ProjectionError, Projector
 
 
 class ControlPlaneError(EventStoreError):

@@ -9,7 +9,6 @@ from harness.projection import Projector
 from harness.run_ledger import RunLedger
 from harness.testing import seed_synthetic_project
 
-
 PROJECT_ID = "project.evidence"
 WORK_ID = "work.evidence"
 NOW = "2026-04-16T12:00:00Z"

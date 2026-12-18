@@ -1,0 +1,5 @@
+jsonschema>=4.10,<5
+ruff>=0.8,<1
+mypy>=1.13,<3
+pyright>=1.1.390
+mccabe>=0.7,<1

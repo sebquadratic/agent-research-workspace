@@ -11,9 +11,19 @@ from .runtime import PrototypeRuntime
 
 
 def default_database_path() -> Path:
+    configured_database = os.environ.get("NORTHSTAR_DATABASE_PATH")
+    if configured_database:
+        return Path(configured_database)
     configured_state_home = os.environ.get("XDG_STATE_HOME")
     state_home = Path(configured_state_home) if configured_state_home else Path.home() / ".local" / "state"
     return state_home / "northstar-ai-workspace-prototype" / "canonical.sqlite3"
+
+
+def default_workspace_root() -> Path:
+    configured_root = os.environ.get("NORTHSTAR_WORKSPACE_ROOT")
+    if configured_root:
+        return Path(configured_root)
+    return Path.home() / "AI-Projects"
 
 
 def main() -> None:
@@ -24,11 +34,12 @@ def main() -> None:
         parser.error("--port must be between 1024 and 65535")
 
     database_path = default_database_path()
+    workspace_root = default_workspace_root()
     try:
         database_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         if os.name == "posix":
             os.chmod(database_path.parent, 0o700)
-        runtime = PrototypeRuntime(database_path)
+        runtime = PrototypeRuntime(database_path, workspace_root=workspace_root)
         if os.name == "posix":
             for path in (database_path, Path(f"{database_path}-wal"), Path(f"{database_path}-shm")):
                 if path.exists():

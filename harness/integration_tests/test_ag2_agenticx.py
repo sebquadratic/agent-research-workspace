@@ -1,10 +1,9 @@
 import asyncio
-import json
 import shutil
 import tempfile
-from datetime import datetime, timezone
 import unittest
 from collections.abc import Sequence
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -15,8 +14,8 @@ from ag2.knowledge import DiskKnowledgeStore
 from ag2.network import (
     DISCUSSION_TYPE,
     EV_TEXT,
-    Hub,
     ORDERING_ROUND_ROBIN,
+    Hub,
 )
 
 from harness.ag2_agenticx import AgenticXTestModelConfig

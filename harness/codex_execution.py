@@ -11,7 +11,7 @@ import re
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from .agent_router import AgentRouteDecision, AgentRouter
+from .agent_router import AgentRouter
 from .codex_cli import CodexInvocation
 from .codex_runtime_bridge import CodexRuntimeBridge
 from .organization_runtime import ExecutionContext, ExecutionSignal, WorkExecution

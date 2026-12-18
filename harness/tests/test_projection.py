@@ -7,9 +7,8 @@ from pathlib import Path
 
 from harness.control_plane import ProjectControlPlane
 from harness.event_store import IntegrityFailure, SQLiteEventStore
-from harness.projection import Projector, ProjectionError
+from harness.projection import ProjectionError, Projector
 from harness.run_ledger import RunLedger
-
 
 NOW = "2026-04-16T12:00:00Z"
 USER = {"actorType": "human", "actorId": "user.owner", "role": "user"}

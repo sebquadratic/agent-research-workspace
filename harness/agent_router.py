@@ -12,7 +12,6 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Mapping, Sequence
 
-
 WORK_TYPES = frozenset({
     "research", "analysis", "planning", "writing", "review",
     "implementation", "operations", "other",
@@ -166,7 +165,8 @@ class AgentRouter:
             return AgentRouteDecision("unknown", project_id, work_id, work_type, reason="no enabled route is configured")
         if len(available) > 1:
             return AgentRouteDecision("ambiguous", project_id, work_id, work_type, alternatives=available, reason="multiple enabled routes require an explicit assignment")
-        return AgentRouteDecision("matched", project_id, work_id, work_type, profile_id=available[0], reason="single configured work-type route")
+        selected_profile = next(iter(available))
+        return AgentRouteDecision("matched", project_id, work_id, work_type, profile_id=selected_profile, reason="single configured work-type route")
 
     def profile_for(self, decision: AgentRouteDecision) -> AgentRouteProfile:
         """Resolve a matched profile; never turn an unresolved decision into a default."""

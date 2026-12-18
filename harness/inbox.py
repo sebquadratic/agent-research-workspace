@@ -14,7 +14,6 @@ if TYPE_CHECKING:
 from .event_store import SQLiteEventStore
 from .projection import Projector
 
-
 QUESTION_STATUSES = {"open", "answered", "rejected", "cancelled", "expired", "superseded"}
 PRIORITY_ORDER = {"high": 0, "normal": 1, "low": 2}
 

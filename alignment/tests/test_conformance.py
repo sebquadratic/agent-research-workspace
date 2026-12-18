@@ -1,7 +1,10 @@
 import unittest
 
-from alignment.conformance import AlignmentMemoryError, ConformanceEngine, prepare_memory_candidate
-
+from alignment.conformance import (
+    AlignmentMemoryError,
+    ConformanceEngine,
+    prepare_memory_candidate,
+)
 
 USER = {"actorType": "human", "actorId": "user.synthetic", "role": "user"}
 AGENT = {"actorType": "agent", "actorId": "agent.vp", "role": "vp"}

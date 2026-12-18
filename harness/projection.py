@@ -149,6 +149,8 @@ class Projector:
 
             elif event_type == "project.charter_revised":
                 old = state["project"]
+                if not isinstance(old, dict):
+                    raise ProjectionError("charter revision requires an existing project")
                 new = self._load_record(payload["recordHash"], "project", project_id)
                 if payload["charterRevision"] != old["charter"]["revision"] + 1:
                     raise ProjectionError("charter revision is not the next revision")
@@ -573,10 +575,10 @@ class Projector:
                     if not finding["contentRef"].startswith("blob.") or finding["contentRef"][5:] != finding["contentHash"]:
                         raise ProjectionError("finding content reference does not match its hash")
                     try:
-                        content = self.store.get_blob(finding["contentHash"])
+                        finding_content = self.store.get_blob(finding["contentHash"])
                     except KeyError as exc:
                         raise ProjectionError("finding content blob is missing") from exc
-                    if hashlib.sha256(content).hexdigest() != finding["contentHash"]:
+                    if hashlib.sha256(finding_content).hexdigest() != finding["contentHash"]:
                         raise ProjectionError("finding content does not match its hash")
                 state["findings"][finding_id] = {"record": finding, "recordHash": payload["recordHash"]}
 
@@ -659,7 +661,7 @@ class Projector:
                 effect = state["effects"].get(effect_id)
                 if effect is None or effect["status"] != payload["from"]:
                     raise ProjectionError("effect status transition has unknown intent or stale prior state")
-                allowed = {
+                allowed_transitions = {
                     "prepared": {"approved", "cancelled"},
                     "approved": {"dispatching", "cancelled"},
                     "dispatching": {"confirmed", "ambiguous", "rejected", "manual_review"},
@@ -707,7 +709,7 @@ class Projector:
                     actor_type != "human" or event["actor"].get("role") != "user"
                 ):
                     raise ProjectionError("review/cancellation effect transitions require a human user actor")
-                if target not in allowed[effect["status"]]:
+                if target not in allowed_transitions[effect["status"]]:
                     raise ProjectionError(f"forbidden effect transition {effect['status']!r} -> {target!r}")
                 if target == "dispatching" and effect["status"] != "approved":
                     raise ProjectionError("effect dispatch may begin only after approval")

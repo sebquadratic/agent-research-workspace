@@ -2,10 +2,10 @@ import json
 import sqlite3
 import subprocess
 import sys
-import time
-from concurrent.futures import ThreadPoolExecutor
 import tempfile
+import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from harness.event_store import (
@@ -13,10 +13,9 @@ from harness.event_store import (
     EventStoreError,
     IdempotencyConflict,
     IntegrityFailure,
-    SQLiteEventStore,
     SequenceConflict,
+    SQLiteEventStore,
 )
-
 
 NOW = "2026-04-16T12:00:00Z"
 HASH = "a" * 64

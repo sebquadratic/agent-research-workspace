@@ -11,10 +11,13 @@ from uuid import uuid4
 
 from .capabilities import CapabilityAuthority
 from .control_plane import ProjectControlPlane
-from .event_store import ConcurrentWriteConflict
 from .effect_ledger import EffectLedger
+from .event_store import ConcurrentWriteConflict
 from .inbox import (
-    InboxForbidden, PrincipalProvider, ProjectAccessPolicy, is_authenticated_human_actor,
+    InboxForbidden,
+    PrincipalProvider,
+    ProjectAccessPolicy,
+    is_authenticated_human_actor,
 )
 from .projection import Projector
 

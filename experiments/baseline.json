@@ -1,0 +1,7 @@
+{
+  "baselineId": "canonical-replay-v1",
+  "experimentId": "canonical-replay",
+  "seed": 20261218,
+  "projectedStateSha256": "6f43164d8353eccfaccc766c749743a2e7a08bee854e86ed5e971e22d6af5204",
+  "eventsReplayed": 2
+}

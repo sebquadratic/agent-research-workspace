@@ -4,12 +4,11 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from harness.control_plane import ControlPlaneError, ProjectControlPlane
+from harness.control_plane import ControlPlaneError
 from harness.event_store import ConcurrentWriteConflict, SQLiteEventStore
 from harness.projection import Projector
 from harness.run_ledger import RunLedger
 from harness.testing import seed_synthetic_project
-
 
 PROJECT_ID = "project.runs"
 WORK_ID = "work.runs"

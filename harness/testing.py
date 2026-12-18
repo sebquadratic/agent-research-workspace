@@ -5,7 +5,6 @@ from __future__ import annotations
 from .control_plane import ProjectControlPlane
 from .event_store import SQLiteEventStore
 
-
 USER = {"actorType": "human", "actorId": "user.synthetic", "role": "user"}
 VP = {"actorType": "agent", "actorId": "agent.synthetic-vp", "role": "vp"}
 

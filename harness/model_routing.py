@@ -13,7 +13,6 @@ from typing import Literal, Mapping, Protocol, Sequence
 
 from .agent_router import AGENT_ROLES
 
-
 EndpointClass = Literal["local", "remote"]
 MAX_MODEL_MESSAGES = 256
 

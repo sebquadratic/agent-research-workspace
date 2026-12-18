@@ -3,7 +3,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from harness.agenticx_bridge import AgenticXSubprocessWorker, AgenticXWorkerError
+from harness.agenticx_bridge import (
+    DEFAULT_PYTHON,
+    AgenticXSubprocessWorker,
+    AgenticXWorkerError,
+)
+
+AGENTICX_VENV_READY = DEFAULT_PYTHON.is_file()
 
 
 class AgenticXSubprocessBridgeTests(unittest.TestCase):
@@ -13,6 +19,7 @@ class AgenticXSubprocessBridgeTests(unittest.TestCase):
         executable.chmod(0o755)
         return executable
 
+    @unittest.skipUnless(AGENTICX_VENV_READY, "AgenticX spike venv is not installed")
     def test_real_agenticx_executor_runs_with_deterministic_provider_in_isolated_process(self):
         worker = AgenticXSubprocessWorker()
         result = worker.run_task(
@@ -25,6 +32,7 @@ class AgenticXSubprocessBridgeTests(unittest.TestCase):
             {"success": True, "result": "AgenticX execution passed through the subprocess adapter."},
         )
 
+    @unittest.skipUnless(AGENTICX_VENV_READY, "AgenticX spike venv is not installed")
     def test_invalid_worker_request_fails_closed(self):
         worker = AgenticXSubprocessWorker()
         with self.assertRaises(AgenticXWorkerError):
@@ -71,6 +79,7 @@ class AgenticXSubprocessBridgeTests(unittest.TestCase):
                     task_id="task.timeout", description="test", scripted_result="result",
                 )
 
+    @unittest.skipUnless(AGENTICX_VENV_READY, "AgenticX spike venv is not installed")
     def test_oversized_request_is_rejected_before_process_start(self):
         worker = AgenticXSubprocessWorker()
         with self.assertRaisesRegex(AgenticXWorkerError, "30 KB"):

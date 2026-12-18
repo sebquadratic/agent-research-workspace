@@ -7,14 +7,13 @@ side effects. Every adapter must authorize immediately before each action.
 from __future__ import annotations
 
 from copy import deepcopy
-from hashlib import sha256
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 from typing import Any, Callable
 
 from .control_plane import ControlPlaneError
 from .event_store import SQLiteEventStore
 from .projection import Projector
-
 
 MAX_GRANT_TTL = timedelta(days=7)
 

@@ -1,13 +1,11 @@
 import asyncio
 import os
-import sys
 import tempfile
 import time
 import unittest
 from pathlib import Path
 
 from harness.agent_router import AgentRouteProfile, AgentRouter
-from harness.control_plane import ProjectControlPlane
 from harness.codex_cli import CodexCliWorker, CodexInvocation
 from harness.codex_execution import CodexExecutionFactory
 from harness.codex_queue_factory import (
@@ -15,6 +13,7 @@ from harness.codex_queue_factory import (
     CodexQueueExecutionFactoryError,
 )
 from harness.codex_runtime_bridge import CodexRuntimeBridge
+from harness.control_plane import ProjectControlPlane
 from harness.durable_queue import SQLiteWorkQueue
 from harness.event_store import SQLiteEventStore
 from harness.organization_runtime import OrganizationCoordinator, WorkflowStatus

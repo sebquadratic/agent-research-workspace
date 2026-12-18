@@ -14,7 +14,6 @@ from ag2.network import EV_TEXT, BaseHubListener
 from .event_store import SQLiteEventStore
 from .projection import Projector
 
-
 MESSAGE_TYPES = {"proposal", "question", "challenge", "evidence", "revision", "decision", "status"}
 
 
