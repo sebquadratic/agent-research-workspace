@@ -1,0 +1,78 @@
+[project]
+name = "agent-research-workspace"
+version = "0.1.0"
+description = "Research and development for a project-first collaborative AI workspace"
+requires-python = ">=3.12"
+dependencies = ["jsonschema>=4.10,<5"]
+
+[project.optional-dependencies]
+dev = [
+  "ruff>=0.8,<1",
+  "mypy>=1.13,<3",
+  "pyright>=1.1.390",
+  "mccabe>=0.7,<1",
+]
+
+[tool.ruff]
+target-version = "py312"
+extend-exclude = [
+  "spikes",
+  "ui/web/node_modules",
+  "ui/prototype/build",
+  "ui/web/dist",
+]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["alignment", "contracts", "experiments", "harness", "ui"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.mypy]
+python_version = "3.12"
+explicit_package_bases = true
+ignore_missing_imports = true
+warn_unused_ignores = true
+check_untyped_defs = true
+files = [
+  "harness",
+  "alignment",
+  "ui/prototype",
+  "experiments",
+  "scripts",
+  ".cursor/skills/verify-agent-research-workspace/scripts",
+]
+exclude = [
+  "spikes/",
+  "harness/tests/",
+  "harness/integration_tests/",
+  "harness/ag2_agenticx.py",
+  "harness/ag2_mirror.py",
+  "harness/agenticx_worker.py",
+  "alignment/tests/",
+  "ui/prototype/tests/",
+  "experiments/tests/",
+]
+
+[tool.pyright]
+include = [
+  "harness",
+  "alignment",
+  "ui/prototype",
+  "experiments",
+  "scripts",
+  ".cursor/skills/verify-agent-research-workspace/scripts",
+]
+exclude = [
+  "**/tests",
+  "**/integration_tests",
+  "**/__pycache__",
+  "spikes",
+  "ui/web",
+]
+pythonVersion = "3.12"
+typeCheckingMode = "basic"
+reportMissingImports = false

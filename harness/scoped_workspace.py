@@ -19,8 +19,12 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Sequence
 
-from .bounded_process import BoundedProcessError, BoundedProcessOutputLimit, BoundedProcessTimeout, run_bounded_subprocess
-
+from .bounded_process import (
+    BoundedProcessError,
+    BoundedProcessOutputLimit,
+    BoundedProcessTimeout,
+    run_bounded_subprocess,
+)
 
 _COMMIT = re.compile(r"(?:[a-f0-9]{40}|[a-f0-9]{64})\Z")
 _DENIED_BASENAMES = frozenset({
@@ -181,20 +185,20 @@ def create_scoped_git_snapshot(
         with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as bundle:
             for member in bundle:
                 raw_name = member.name.rstrip("/")
-                path = PurePosixPath(raw_name)
+                archive_path = PurePosixPath(raw_name)
                 if (
-                    not raw_name or path.is_absolute()
-                    or any(part in {"", ".", ".."} for part in path.parts)
-                    or ".git" in {part.lower() for part in path.parts}
-                    or any(part.lower().startswith(".env") for part in path.parts)
+                    not raw_name or archive_path.is_absolute()
+                    or any(part in {"", ".", ".."} for part in archive_path.parts)
+                    or ".git" in {part.lower() for part in archive_path.parts}
+                    or any(part.lower().startswith(".env") for part in archive_path.parts)
                 ):
                     raise ScopedWorkspaceError("Git archive contains an unsafe path")
-                name = path.as_posix()
+                name = archive_path.as_posix()
                 allowed = any(name == item or name.startswith(item.rstrip("/") + "/") for item in paths)
                 if not allowed:
                     raise ScopedWorkspaceError("Git archive contains a path outside the requested allowlist")
                 selected_members.add(name)
-                target = destination.joinpath(*path.parts)
+                target = destination.joinpath(*archive_path.parts)
                 if not target.resolve().is_relative_to(destination.resolve()):
                     raise ScopedWorkspaceError("archive path escaped the snapshot root")
                 if member.isdir():

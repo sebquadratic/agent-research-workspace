@@ -4,9 +4,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 from harness.event_store import SQLiteEventStore
-from harness.inbox import InboxApplication, InboxForbidden, InboxNotFound, InboxReadModel
+from harness.inbox import (
+    InboxApplication,
+    InboxForbidden,
+    InboxNotFound,
+    InboxReadModel,
+)
 from harness.testing import USER, seed_synthetic_project
-
 
 NOW = "2026-04-16T12:00:00Z"
 VP = {"actorType": "agent", "actorId": "agent.synthetic-vp", "role": "vp"}

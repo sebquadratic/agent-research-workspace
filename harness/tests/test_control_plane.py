@@ -3,11 +3,18 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from harness.control_plane import ControlPlaneError, ProjectControlPlane, StaleQuestionRevision
-from harness.event_store import ConcurrentWriteConflict, EventStoreError, SQLiteEventStore
+from harness.control_plane import (
+    ControlPlaneError,
+    ProjectControlPlane,
+    StaleQuestionRevision,
+)
+from harness.event_store import (
+    ConcurrentWriteConflict,
+    EventStoreError,
+    SQLiteEventStore,
+)
 from harness.inbox import InboxReadModel
 from harness.projection import Projector
-
 
 NOW = "2026-04-16T12:00:00Z"
 USER = {"actorType": "human", "actorId": "user.owner", "role": "user"}

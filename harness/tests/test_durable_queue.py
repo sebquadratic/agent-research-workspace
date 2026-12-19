@@ -1,20 +1,23 @@
 import asyncio
 import hashlib
-from copy import deepcopy
 import multiprocessing
 import tempfile
 import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 from pathlib import Path
 
 from harness.control_plane import ControlPlaneError, ProjectControlPlane
 from harness.durable_queue import QueueError, SQLiteWorkQueue
+from harness.event_store import ConcurrentWriteConflict, SQLiteEventStore
 from harness.organization_runtime import (
-    ExecutionSignal, OrganizationCoordinator, WorkflowStatus, WorkExecution,
+    ExecutionSignal,
+    OrganizationCoordinator,
+    WorkExecution,
+    WorkflowStatus,
 )
 from harness.projection import Projector
-from harness.event_store import ConcurrentWriteConflict, SQLiteEventStore
 from harness.run_ledger import RunLedger
 from harness.testing import seed_synthetic_project
 

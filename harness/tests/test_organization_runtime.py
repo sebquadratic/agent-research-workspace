@@ -17,7 +17,6 @@ from harness.projection import Projector
 from harness.run_ledger import RunLedger
 from harness.testing import seed_synthetic_project
 
-
 PROJECT_ID = "project.workflow"
 WORK_ID = "work.workflow"
 NOW = "2026-04-16T12:00:00Z"
@@ -265,7 +264,8 @@ class OrganizationCoordinatorTests(unittest.IsolatedAsyncioTestCase):
         reopened = SQLiteEventStore(self.db_path)
         restarted = OrganizationCoordinator(reopened)
         self.assertEqual(restarted.recover_project(PROJECT_ID, occurred_at=NOW), ("run.crashed",))
-        verify_reopened = lambda context: self.verify_output(context, store=reopened)
+        def verify_reopened(context):
+            return self.verify_output(context, store=reopened)
         result = await restarted.run_work(WorkExecution(
             **{**task.__dict__, "verify": verify_reopened},
         ))

@@ -16,13 +16,17 @@ from harness.inbox import (
     InboxForbidden,
     InboxNotFound,
     InboxReadModel,
-    ProjectAccessPolicy,
     PrincipalProvider,
+    ProjectAccessPolicy,
 )
-from harness.projection import Projector
 from harness.project_application import ProjectApplication
-from .repository_inspection import RepositoryInspectionError, alignment_segments, inspect_repository
+from harness.projection import Projector
 
+from .repository_inspection import (
+    RepositoryInspectionError,
+    alignment_segments,
+    inspect_repository,
+)
 
 PROJECT_ID = "project.northstar"
 PROJECT_NAME = "Northstar research"
@@ -527,6 +531,7 @@ class PrototypeRuntime:
             raise InboxNotFound("project was not found") from exc
 
     def list_questions(self, project_id: str, status: str = "open") -> dict[str, Any]:
+        statuses: tuple[str, ...]
         if status == "open":
             statuses = ("open",)
         elif status == "resolved":

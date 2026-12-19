@@ -57,6 +57,12 @@ async def run_bounded_subprocess_async(
         env=dict(env),
         start_new_session=(os.name == "posix"),
     )
+    if process.stdin is None or process.stdout is None or process.stderr is None:
+        process.kill()
+        raise BoundedProcessError("child process pipes were not created")
+    stdin = process.stdin
+    stdout_pipe = process.stdout
+    stderr_pipe = process.stderr
 
     def kill_process_group() -> None:
         try:
@@ -83,17 +89,17 @@ async def run_bounded_subprocess_async(
             buffer.extend(chunk)
 
     readers = [
-        asyncio.create_task(drain(process.stdout, stdout, stdout_limit, "stdout")),
-        asyncio.create_task(drain(process.stderr, stderr, stderr_limit, "stderr")),
+        asyncio.create_task(drain(stdout_pipe, stdout, stdout_limit, "stdout")),
+        asyncio.create_task(drain(stderr_pipe, stderr, stderr_limit, "stderr")),
     ]
     try:
         try:
-            process.stdin.write(input_bytes)
-            await process.stdin.drain()
+            stdin.write(input_bytes)
+            await stdin.drain()
         except (BrokenPipeError, ConnectionResetError):
             pass
         finally:
-            process.stdin.close()
+            stdin.close()
         try:
             await asyncio.wait_for(process.wait(), timeout=timeout)
         except asyncio.TimeoutError as exc:
@@ -116,12 +122,14 @@ async def run_bounded_subprocess_async(
         if process.returncode is None:
             kill_process_group()
             await process.wait()
-        if process.stdin is not None and not process.stdin.is_closing():
-            process.stdin.close()
+        if not stdin.is_closing():
+            stdin.close()
     if overflowed:
         raise BoundedProcessOutputLimit(
             f"child exceeded its {'/'.join(sorted(set(overflowed)))} byte limit"
         )
+    if process.returncode is None:
+        raise BoundedProcessError("child process did not exit")
     return BoundedProcessResult(process.returncode, bytes(stdout), bytes(stderr))
 
 
@@ -151,6 +159,12 @@ def run_bounded_subprocess(
         env=dict(env),
         start_new_session=(os.name == "posix"),
     )
+    if process.stdin is None or process.stdout is None or process.stderr is None:
+        process.kill()
+        raise BoundedProcessError("child process pipes were not created")
+    stdin = process.stdin
+    stdout_pipe = process.stdout
+    stderr_pipe = process.stderr
 
     def kill_process_group() -> None:
         try:
@@ -179,15 +193,15 @@ def run_bounded_subprocess(
             buffer.extend(chunk)
 
     readers = [
-        threading.Thread(target=drain, args=(process.stdout, stdout, stdout_limit, "stdout"), daemon=True),
-        threading.Thread(target=drain, args=(process.stderr, stderr, stderr_limit, "stderr"), daemon=True),
+        threading.Thread(target=drain, args=(stdout_pipe, stdout, stdout_limit, "stdout"), daemon=True),
+        threading.Thread(target=drain, args=(stderr_pipe, stderr, stderr_limit, "stderr"), daemon=True),
     ]
     for reader in readers:
         reader.start()
     try:
         try:
-            process.stdin.write(input_bytes)
-            process.stdin.close()
+            stdin.write(input_bytes)
+            stdin.close()
         except BrokenPipeError:
             pass
         try:
@@ -200,19 +214,21 @@ def run_bounded_subprocess(
         if process.poll() is None:
             kill_process_group()
             process.wait()
-        if process.stdin is not None and not process.stdin.closed:
+        if not stdin.closed:
             try:
-                process.stdin.close()
+                stdin.close()
             except OSError:
                 pass
         for reader in readers:
             reader.join(timeout=2)
-        process.stdout.close()
-        process.stderr.close()
+        stdout_pipe.close()
+        stderr_pipe.close()
     if any(reader.is_alive() for reader in readers):
         raise BoundedProcessError("child output reader did not stop")
     if overflowed:
         raise BoundedProcessOutputLimit(
             f"child exceeded its {'/'.join(sorted(set(overflowed)))} byte limit"
         )
+    if process.returncode is None:
+        raise BoundedProcessError("child process did not exit")
     return BoundedProcessResult(process.returncode, bytes(stdout), bytes(stderr))

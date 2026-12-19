@@ -15,11 +15,14 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from .bounded_process import BoundedProcessOutputLimit, BoundedProcessTimeout, run_bounded_subprocess
+from .bounded_process import (
+    BoundedProcessOutputLimit,
+    BoundedProcessTimeout,
+    run_bounded_subprocess,
+)
 from .event_store import AppendResult, SQLiteEventStore
-from .projection import Projector
 from .meldwork_bridge import MeldworkBridgeError, MeldworkReceiptBridge
-
+from .projection import Projector
 
 RUNTIME_SCRIPT = Path(__file__).with_name("meldwork_runtime_worker.cjs")
 

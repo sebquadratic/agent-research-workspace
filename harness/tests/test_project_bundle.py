@@ -6,7 +6,7 @@ from pathlib import Path
 from harness.durable_queue import SQLiteWorkQueue
 from harness.event_store import EventStoreError, IntegrityFailure, SQLiteEventStore
 from harness.evidence import EvidenceRegistrar
-from harness.projection import Projector, ProjectionError
+from harness.projection import ProjectionError, Projector
 from harness.run_ledger import RunLedger
 from harness.testing import VP, seed_synthetic_project
 

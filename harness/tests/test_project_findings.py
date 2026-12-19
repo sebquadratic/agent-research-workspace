@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from harness.event_store import SQLiteEventStore
 from harness.control_plane import ProjectControlPlane
+from harness.event_store import SQLiteEventStore
 from harness.evidence import EvidenceRegistrar
 from harness.projection import ProjectionError, Projector
 from harness.run_ledger import RunLedger

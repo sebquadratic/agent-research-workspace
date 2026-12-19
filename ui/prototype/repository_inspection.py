@@ -15,7 +15,6 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-
 MAX_GIT_OUTPUT = 2 * 1024 * 1024
 MAX_TRACKED_PATHS = 20_000
 MAX_DOCUMENTS = 8

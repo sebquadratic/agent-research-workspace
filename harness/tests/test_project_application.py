@@ -4,13 +4,11 @@ from copy import deepcopy
 from pathlib import Path
 
 from harness.capabilities import CapabilityAuthority
-from harness.control_plane import ProjectControlPlane
 from harness.event_store import ConcurrentWriteConflict, SQLiteEventStore
 from harness.inbox import InboxForbidden
 from harness.project_application import ProjectApplication
 from harness.run_ledger import RunLedger
 from harness.testing import seed_synthetic_project
-
 
 PROJECT_ID = "project.auth-boundary"
 WORK_ID = "work.auth-boundary"

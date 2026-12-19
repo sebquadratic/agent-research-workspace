@@ -11,15 +11,14 @@ import mimetypes
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from harness.control_plane import ControlPlaneError, StaleQuestionRevision
 from harness.event_store import ConcurrentWriteConflict, EventStoreError
 from harness.inbox import InboxForbidden, InboxNotFound
 
-from .runtime import PROJECT_ID, PrototypeRuntime
-
+from .runtime import PrototypeRuntime
 
 STATIC_ROOT = Path(__file__).resolve().parent
 BUILT_UI_ROOT = STATIC_ROOT / "build"
@@ -54,7 +53,7 @@ class LocalDemoHandler(BaseHTTPRequestHandler):
         print(f"[local-demo] {self.client_address[0]} {self.command}")
 
     def _headers_are_safe(self, *, write: bool = False) -> bool:
-        port = self.server.server_port
+        port = cast(ThreadingHTTPServer, self.server).server_port
         allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
         if self.headers.get("Host", "") not in allowed_hosts:
             self._send_json(403, {"error": "host_not_allowed", "message": "Use the loopback demo URL."})

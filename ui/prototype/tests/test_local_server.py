@@ -7,11 +7,14 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from ui.prototype.local_server import build_server
 from harness.evidence import EvidenceRegistrar
 from harness.run_ledger import RunLedger
+from ui.prototype.local_server import build_server
 from ui.prototype.runtime import (
-    CREATED_AT, DEMO_RESEARCHER, PROJECT_ID, PrototypeRuntime,
+    CREATED_AT,
+    DEMO_RESEARCHER,
+    PROJECT_ID,
+    PrototypeRuntime,
 )
 
 

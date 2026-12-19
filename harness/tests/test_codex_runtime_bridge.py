@@ -13,7 +13,6 @@ from harness.projection import Projector
 from harness.run_ledger import RunLedger
 from harness.testing import USER, seed_synthetic_project
 
-
 PROJECT = "project.codex-bridge-test"
 WORK = "work.codex-bridge-test"
 AGENT = {"actorType": "agent", "actorId": "agent.codex", "role": "specialist"}

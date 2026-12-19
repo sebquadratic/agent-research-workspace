@@ -15,3 +15,7 @@ coverage.xml
 .env.*
 !.env.example
 .DS_Store
+
+# Verification scratch output
+/tmp/northstar-verify-evidence/
+.audit/

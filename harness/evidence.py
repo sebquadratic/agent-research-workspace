@@ -16,7 +16,6 @@ from urllib.parse import urlsplit
 from .event_store import AppendResult, EventStoreError, SQLiteEventStore
 from .projection import Projector
 
-
 MAX_SOURCE_SNAPSHOT_BYTES = 5 * 1024 * 1024
 _ALLOWED_URI_SCHEMES = {"http", "https"}
 
@@ -117,6 +116,8 @@ class EvidenceRegistrar:
         retrieved = retrieved_at or (
             existing["source"]["retrievedAt"] if existing is not None else when
         )
+        if not isinstance(retrieved, str):
+            raise EvidenceRegistrationError("evidence retrieval time is required")
         content_hash = sha256(raw_content).hexdigest()
         source: dict[str, Any] = {
             "uri": source_uri,
@@ -124,14 +125,14 @@ class EvidenceRegistrar:
             "retrievedAt": retrieved,
             "contentHash": content_hash,
         }
-        for field, value in (
-            ("publisher", source_publisher),
-            ("publishedAt", published_at),
-            ("locator", locator),
-            ("contentMediaType", content_media_type),
-        ):
-            if value is not None:
-                source[field] = value
+        if source_publisher is not None:
+            source["publisher"] = source_publisher
+        if published_at is not None:
+            source["publishedAt"] = published_at
+        if locator is not None:
+            source["locator"] = locator
+        if content_media_type is not None:
+            source["contentMediaType"] = content_media_type
 
         record: dict[str, Any] = {
             "recordType": "evidence",

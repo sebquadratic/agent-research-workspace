@@ -9,9 +9,12 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from .bounded_process import BoundedProcessOutputLimit, BoundedProcessTimeout, run_bounded_subprocess
+from .bounded_process import (
+    BoundedProcessOutputLimit,
+    BoundedProcessTimeout,
+    run_bounded_subprocess,
+)
 from .event_store import AppendResult, SQLiteEventStore
-
 
 ADAPTER_SCRIPT = Path(__file__).with_name("meldwork_adapter.cjs")
 

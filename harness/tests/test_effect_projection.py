@@ -5,7 +5,7 @@ from pathlib import Path
 from harness.capabilities import CapabilityAuthority
 from harness.effect_ledger import EffectLedger, EffectLedgerError
 from harness.event_store import SQLiteEventStore
-from harness.projection import Projector, ProjectionError
+from harness.projection import Projector
 from harness.run_ledger import RunLedger
 from harness.testing import USER, VP, seed_synthetic_project
 

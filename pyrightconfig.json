@@ -1,0 +1,23 @@
+{
+  "include": [
+    "harness",
+    "alignment",
+    "ui/prototype",
+    "experiments",
+    "scripts",
+    ".cursor/skills/verify-agent-research-workspace/scripts"
+  ],
+  "exclude": [
+    "**/tests",
+    "**/integration_tests",
+    "**/__pycache__",
+    "spikes",
+    "ui/web",
+    "harness/ag2_agenticx.py",
+    "harness/ag2_mirror.py",
+    "harness/agenticx_worker.py"
+  ],
+  "pythonVersion": "3.12",
+  "typeCheckingMode": "basic",
+  "reportMissingImports": false
+}

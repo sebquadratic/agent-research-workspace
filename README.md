@@ -25,4 +25,14 @@ Research and development for a project-first collaborative AI workspace.
 - [Local UI/inbox vertical slice](ui/prototype/README.md) — canonical project/work/inbox reads and persisted answer/reject commands; synthetic data and loopback-only service, no real auth/models.
 - [Model routing contract](design/MODEL_ROUTING.md) — offline profile/adapter design and approval gates for local and remote models.
 
+## Checks
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+cd ui/web && npm ci && npm run typecheck && npm run build && cd ../..
+bash scripts/check.sh
+```
+
+The verification skill is [`.cursor/skills/verify-agent-research-workspace/SKILL.md`](.cursor/skills/verify-agent-research-workspace/SKILL.md). Experiment records live in [`experiments/README.md`](experiments/README.md).
+
 This repository is separate from `pi-harness`; experiments and development should happen here unless explicitly agreed otherwise.

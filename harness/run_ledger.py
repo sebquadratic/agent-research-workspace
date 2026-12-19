@@ -16,7 +16,6 @@ from .control_plane import ControlPlaneError, ProjectControlPlane
 from .event_store import SQLiteEventStore
 from .projection import Projector
 
-
 _TERMINAL_STATUSES = {"succeeded", "failed", "cancelled", "interrupted"}
 
 

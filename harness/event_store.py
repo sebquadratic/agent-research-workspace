@@ -20,7 +20,6 @@ from uuid import uuid4
 
 from .schema_registry import SchemaRegistry, SchemaRegistryError
 
-
 ZERO_HASH = "0" * 64
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "contracts" / "v0.1" / "schema.json"
 
@@ -217,7 +216,7 @@ class SQLiteEventStore:
             conn.close()
 
     @staticmethod
-    def _canonical_json(value: dict[str, Any]) -> str:
+    def _canonical_json(value: Any) -> str:
         return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
     @staticmethod
@@ -340,8 +339,9 @@ class SQLiteEventStore:
                 continue
             run_id = payload.get("runId")
             work_id = payload.get("workId")
-            if isinstance(run_id, str):
-                run_work_refs.append((event.get("projectId"), run_id, work_id if isinstance(work_id, str) else None))
+            project_id = event.get("projectId")
+            if isinstance(run_id, str) and isinstance(project_id, str):
+                run_work_refs.append((project_id, run_id, work_id if isinstance(work_id, str) else None))
             record_hash = payload.get("recordHash")
             question_ref = payload.get("questionRef")
             referenced_hash = record_hash if isinstance(record_hash, str) else question_ref
@@ -358,10 +358,12 @@ class SQLiteEventStore:
                         record = None
                     if isinstance(record, dict) and isinstance(record.get("runId"), str):
                         record_work = record.get("workId")
-                        run_work_refs.append((
-                            event.get("projectId"), record["runId"],
-                            record_work if isinstance(record_work, str) else None,
-                        ))
+                        record_project_id = event.get("projectId")
+                        if isinstance(record_project_id, str):
+                            run_work_refs.append((
+                                record_project_id, record["runId"],
+                                record_work if isinstance(record_work, str) else None,
+                            ))
 
         for event in events:
             if not isinstance(event, dict) or not isinstance(event.get("payload"), dict):
@@ -377,7 +379,7 @@ class SQLiteEventStore:
             ).fetchone()
             if queued is not None and queue_lease is None:
                 raise ConcurrentWriteConflict("agent write on queued work requires its active execution lease context")
-            if queued is not None and (
+            if queued is not None and queue_lease is not None and (
                 queued["job_id"] != queue_lease.get("jobId")
                 or queued["lease_generation"] != queue_lease.get("leaseGeneration")
             ):
@@ -744,7 +746,10 @@ class SQLiteEventStore:
                 self._assert_queue_lease(conn, normalized, final_lease)
                 self._assert_active_run_fences(conn, normalized, final_lease)
             conn.execute("COMMIT")
-            return self.get_adapter_invocation(invocation_id)
+            staged_invocation = self.get_adapter_invocation(invocation_id)
+            if staged_invocation is None:
+                raise EventStoreError("adapter invocation disappeared after receipt staging")
+            return staged_invocation
         except Exception:
             if conn.in_transaction:
                 conn.execute("ROLLBACK")
@@ -932,6 +937,8 @@ class SQLiteEventStore:
         for invocation_id in staged:
             if recovery_job_ids:
                 invocation = self.get_adapter_invocation(invocation_id)
+                if invocation is None or not isinstance(invocation.get("receipt"), dict):
+                    raise EventStoreError("staged adapter receipt is missing during recovery import")
                 receipt_events = invocation["receipt"]["events"]
                 run_ids = {
                     event["payload"].get("runId") for event in receipt_events
@@ -1253,7 +1260,8 @@ class SQLiteEventStore:
             expected_hash = self._record_hash(expected_previous, event_json)
             if item["previousHash"] != expected_previous or item["recordHash"] != expected_hash:
                 raise IntegrityFailure(f"project bundle event hash chain fails at sequence {sequence}")
-            self._collect_record_hashes(event.get("payload", {}), required_records := set())
+            required_records: set[str] = set()
+            self._collect_record_hashes(event.get("payload", {}), required_records)
             for record_hash in required_records:
                 if record_hash not in available or available[record_hash][0] != "record":
                     raise IntegrityFailure(f"project bundle omits referenced record {record_hash}")

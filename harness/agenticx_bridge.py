@@ -14,7 +14,6 @@ from .bounded_process import (
     run_bounded_subprocess,
 )
 
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PYTHON = REPO_ROOT / "spikes" / "agenticx-runtime" / ".venv" / "bin" / "python"
 WORKER_SCRIPT = Path(__file__).with_name("agenticx_worker.py")

@@ -3,12 +3,15 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from harness.capabilities import CapabilityAuthority, CapabilityDenied, GuardedCapabilityExecutor
+from harness.capabilities import (
+    CapabilityAuthority,
+    CapabilityDenied,
+    GuardedCapabilityExecutor,
+)
 from harness.control_plane import ControlPlaneError, ProjectControlPlane
 from harness.event_store import EventStoreError, IdempotencyConflict, SQLiteEventStore
-from harness.projection import Projector, ProjectionError
+from harness.projection import ProjectionError, Projector
 from harness.testing import USER, seed_synthetic_project
-
 
 NOW = "2026-04-16T12:00:00Z"
 LATER = "2026-04-16T12:05:00Z"
